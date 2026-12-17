@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e64d2">
+<title>Парковка Волгоград — помощник</title>
+<link rel="manifest" href="/manifest.json">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #1a2333; min-height: 100vh; }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 14px 40px; }
+  header { text-align: center; padding: 18px 0 10px; }
+  header h1 { font-size: 20px; color: #1e64d2; }
+  header p { font-size: 13px; color: #67748a; margin-top: 4px; }
+  .shield { background: #eaf7ee; border: 1px solid #bfe4cc; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin: 12px 0; line-height: 1.45; }
+  .btn { display: block; width: 100%; padding: 14px; margin: 8px 0; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: center; cursor: pointer; text-decoration: none; }
+  .btn-main { background: #1e64d2; color: #fff; }
+  .btn-main:active { background: #17529f; }
+  .btn-travel { background: #fff; color: #1e64d2; border: 2px solid #1e64d2; }
+  .btn-test { background: #eef1f6; color: #556; font-weight: 500; font-size: 13px; padding: 10px; }
+  .btn-remind { background: #fff3d6; color: #8a6100; border: 2px solid #f0c952; }
+  .status { text-align: center; font-size: 13px; color: #67748a; margin: 8px 0; min-height: 18px; }
+  .travel-bar { display: none; margin: 10px 0; padding: 8px 12px; background: #e8f4ff; border-radius: 10px; font-size: 13px; color: #1e64d2; }
+  .card { display: none; background: #fff; border-radius: 16px; padding: 16px; margin-top: 14px; box-shadow: 0 2px 12px rgba(30,100,210,.08); }
+  .card h2 { font-size: 17px; margin-bottom: 6px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+  .badge-paid { background: #ffe3e3; color: #b3001b; }
+  .badge-free { background: #e4f7e9; color: #1c7c38; }
+  .badge-warn { background: #fff3d6; color: #8a6100; }
+  .note { font-size: 13px; color: #556; background: #f4f6fa; border-radius: 10px; padding: 9px 11px; margin: 8px 0; line-height: 1.4; }
+  .plate-row { display: flex; gap: 8px; margin: 10px 0; }
+  .plate-row input { flex: 1; padding: 10px; border: 1.5px solid #ccd6e4; border-radius: 10px; font-size: 16px; text-transform: uppercase; }
+  .sms-box { background: #10192e; color: #d7e4ff; border-radius: 12px; padding: 12px; font-family: monospace; font-size: 15px; margin: 10px 0; overflow-x: auto; }
+  .timer { text-align: center; font-size: 13px; color: #67748a; margin: 8px 0; }
+  .timer b { font-size: 22px; color: #1e64d2; }
+  .timer.warn b { color: #d21e1e; }
+  .pay-block { margin-top: 14px; padding: 12px; background: #eef3fb; border-radius: 12px; }
+  .pay-title { font-weight: 600; margin-bottom: 8px; }
+  .pay-btn { display: block; margin: 6px 0; padding: 10px; background: #fff; border: 1px solid #d6e0ee; border-radius: 10px; text-decoration: none; color: #1e64d2; text-align: center; font-weight: 500; }
+  .pay-row { display: flex; gap: 8px; }
+  .pay-row .pay-btn { flex: 1; font-size: 13px; }
+  .pay-phone { display: block; margin-top: 8px; font-size: 13px; color: #555; text-align: center; text-decoration: none; }
+  footer { text-align: center; font-size: 12px; color: #8b96a8; margin-top: 22px; }
+  footer a { color: #1e64d2; }
+.hours-row { display: flex; gap: 8px; margin: 10px 0; }
+.hour-btn { flex: 1; padding: 10px 0; border: 1.5px solid #cfd8e3; border-radius: 10px; background: #fff; font-size: 15px; font-weight: 600; color: #1a2b4a; }
+.hour-btn.active { background: #1a2b4a; color: #fff; border-color: #1a2b4a; }
+.plate-warn { background: #fff7e0; border: 1px solid #e6c55a; color: #7a5c00; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin-top: 8px; }
+.copy-mini { display:block; text-align:center; font-size:13px; color:#5b6b80; text-decoration:underline; margin:6px auto 0; cursor:pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🅿️ Парковка Волгоград</h1>
+    <p>Помощник по платным парковкам Волгограда — весь город</p>
+  </header>
+
+  <div class="shield">
+    ✅ Здесь <b>нет регистрации</b>, <b>нет входа по номеру телефона</b>, <b>нет оплаты</b> и <b>нет ввода карт</b>.
+    Мы только подсказываем зону и напоминаем об оплате — платите вы официально (СМС, бот MAX, «Горпарковки»).
+  </div>
+
+  <button class="btn btn-main" onclick="parkHere()">Я на парковке</button>
+  <button class="btn btn-travel" id="btnTravel" onclick="toggleTravel()">🚗 Режим поездки</button>
+  <button class="btn btn-test" onclick="testGogolya()">Тест: координаты Гоголя (без выезда)</button>
+
+  <div class="travel-bar" id="travelBar">Слежу за дорогой… остановка в зоне 30 секунд = подсказка</div>
+  <div class="status" id="status"></div>
+
+  <div class="card" id="card">
+    <h2 id="zName">—</h2>
+    <span class="badge" id="zBadge">—</span>
+    <div class="note" id="zNote" style="display:none"></div>
+
+    <div id="zPlateBlock">
+      <div class="plate-row">
+        <input id="plate" placeholder="К509ОМ161" maxlength="12" oninput="plateChanged()">
+        <div class="plate-warn" id="plateWarn" style="display:none"></div>
+      </div>
+      <div class="hours-row">
+        <button class="hour-btn" onclick="setHours(1)">1 ч</button>
+        <button class="hour-btn" onclick="setHours(2)">2 ч</button>
+        <button class="hour-btn" onclick="setHours(3)">3 ч</button>
+        <button class="hour-btn" onclick="setHours(4)">4 ч</button>
+        <button class="hour-btn" onclick="setHours(6)">6 ч</button>
+      </div>
+      <div class="sms-box" id="smsBox">р34*—*—*1</div>
+      <a class="copy-mini" onclick="copySms()">Скопировать текст СМС</a>
+      <div class="timer" id="timer">Бесплатное окно 15 минут: <b id="tMin">15</b>:<span id="tSec">00</span></div>
+      <button class="btn btn-remind" onclick="enableReminders()">🔔 Включить напоминания (14 мин / 19:30 / 22:30)</button>
+
+      <div class="pay-block">
+        <div class="pay-title">Способы оплаты</div>
+        <a class="pay-btn" id="smsLink" href="#">📩 Отправить СМС на 2730</a>
+        <div class="pay-row">
+          <a class="pay-btn" target="_blank" rel="noopener" href="https://play.google.com/store/apps/details?id=ru.gorparkovki.federal&hl=ru">«Горпарковки»<br>Google Play</a>
+          <a class="pay-btn" target="_blank" rel="noopener" href="https://www.rustore.ru/catalog/app/ru.gorparkovki.federal">«Горпарковки»<br>RuStore</a>
+        </div>
+        <a class="pay-btn" target="_blank" rel="noopener" href="https://volgaparking.ru/ru/pages/payment-methods/pay_max/">💬 Оплатить в чат-боте MAX</a>
+        <a class="pay-btn" target="_blank" rel="noopener" href="https://volgaparking.ru/">🌐 Быстрая оплата на сайте (постоплата)</a>
+        <a class="pay-phone" href="tel:+78442397337">Вопросы по оплате: 8 (8442) 39-73-37, круглосуточно</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Памятка по оплате: <a href="/parking-guide.html">как оплатить парковку</a><br>
+    Без сбора данных · Источник тарифов: volgaparking.ru и постановление №933
+  </footer>
+</div>
+
+<script>
+let currentZone = null, timerId = null, deadline = null;
+let travelWatchId = null, stoppedSince = 0, travelHitDone = false;
+const $ = id => document.getElementById(id);
+
+const saved = localStorage.getItem('plate') || '';
+$('plate').value = saved;
+
+function plateChanged() {
+  localStorage.setItem('plate', $('plate').value.trim().toUpperCase());
+  renderSms();
+  checkPlate();
+}
+
+function smsText() {
+  const p = ($('plate').value.trim().toUpperCase() || 'А123АА123');
+  const z = currentZone ? currentZone.zone : '—';
+  return `р34*${z}*${p}*${hours}`;
+}
+
+function renderSms() {
+  $('smsBox').textContent = smsText();
+  $('smsLink').href = 'sms:2730?body=' + encodeURIComponent(smsText());
+}
+
+let hours = parseInt(localStorage.getItem('hours')) || 1;
+
+function setHours(h) {
+  hours = h;
+  localStorage.setItem('hours', String(h));
+  document.querySelectorAll('.hour-btn').forEach(b => b.classList.toggle('active', parseInt(b.textContent) === h));
+  renderSms();
+}
+
+const PLATE_LETTERS = 'АВЕКМНОРСТУХ';
+const LATIN = 'ABEKMHOPCTYX';
+
+function checkPlate() {
+  const w = $('plateWarn');
+  const p = $('plate').value.trim().toUpperCase();
+  const L = PLATE_LETTERS + LATIN;
+  const b = String.fromCharCode(92);
+  const rx = new RegExp('[' + L + ']' + b + 'd{3}[' + L + ']{2}' + b + 'd{2,3}$', 'i');
+  const rxNoRegion = new RegExp('[' + PLATE_LETTERS + ']' + b + 'd{3}[' + PLATE_LETTERS + ']{2}$');
+  if (!p) { w.style.display = 'none'; return; }
+  if (rxNoRegion.test(p)) {
+    w.textContent = 'Похоже, вы не ввели регион. Добавьте 2 цифры в конце, иначе оплата может не привязаться к машине. Например: ' + p + '161';
+    w.style.display = 'block';
+  } else if (!rx.test(p)) {
+    w.textContent = 'Номер не похож на госномер РФ. Формат: буква, 3 цифры, 2 буквы, регион. Например: К509ОМ161';
+    w.style.display = 'block';
+  } else { w.style.display = 'none'; }
+}
+
+function setStatus(t) { $('status').textContent = t; }
+
+function parkHere() {
+  if (!navigator.geolocation) return setStatus('Геолокация недоступна — используйте тест-кнопку');
+  setStatus('Определяю местоположение…');
+  navigator.geolocation.getCurrentPosition(
+    pos => askZone(pos.coords.latitude, pos.coords.longitude, 'по геолокации'),
+    err => setStatus('Не удалось получить геолокацию: ' + err.message + '. Попробуйте тест-кнопку.'),
+    { enableHighAccuracy: true, timeout: 12000 }
+  );
+}
+
+function testGogolya() { askZone(48.710426, 44.514828, 'тест'); }
+
+async function askZone(lat, lon, src) {
+  setStatus('Проверяю зону…');
+  try {
+    const r = await fetch('/api/zone', { method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ lat, lon }) });
+    const j = await r.json();
+    if (j.zone) showZone(j.zone); else { setStatus('Вы вне платных зон — парковка бесплатна ✅'); hideCard(); }
+  } catch (e) { setStatus('Сервер недоступен: ' + e.message); }
+}
+
+function hideCard() { $('card').style.display = 'none'; }
+
+function showZone(z) {
+  currentZone = z;
+  const card = $('card');
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth' });
+
+  $('zName').textContent = z.name;
+  const badge = $('zBadge');
+
+  if (z.active === false) {
+    badge.className = 'badge badge-warn'; badge.textContent = 'Зона ликвидирована';
+    $('zNote').style.display = 'block';
+    $('zNote').textContent = z.note || 'Парковка здесь больше не действует.';
+    $('zPlateBlock').style.display = 'none';
+    setStatus('Информация обновлена ✅');
+    return;
+  }
+
+  $('zPlateBlock').style.display = 'block';
+  $('zNote').style.display = 'block';
+  let notes = [];
+  if (z.bus_only) { badge.className = 'badge badge-warn'; badge.textContent = '⚠️ Легковым нельзя'; notes.push('Это зона для автобусов и электрозарядки. Легковым автомобилям парковаться здесь запрещено — ищите легковую зону рядом.'); }
+  else { badge.className = 'badge badge-paid'; badge.textContent = 'Платно: будни 8:00–20:00'; notes.push('Тариф 40 ₽/час. Оплатить нужно в первые 15 минут (СМС) или до 23:59 (постоплата).'); }
+  if (z.number_uncertain) notes.push('Номер зоны сверьте с табличкой на улице — участок может относиться к соседней зоне.');
+  $('zNote').innerHTML = notes.join('<br>');
+
+  renderSms();
+  startTimer();
+}
+
+function startTimer() {
+  deadline = Date.now() + 15*60*1000;
+  if (timerId) clearInterval(timerId);
+  timerId = setInterval(() => {
+    const left = deadline - Date.now();
+    if (left <= 0) { clearInterval(timerId); $('tMin').textContent = '0'; $('tSec').textContent = '00';
+      $('timer').classList.add('warn');
+      $('timer').innerHTML = 'Окно СМС истекло — дальше действует <b>постоплата до 23:59</b>';
+      return; }
+    const m = Math.floor(left/60000), s = Math.floor(left%60000/1000);
+    $('tMin').textContent = m; $('tSec').textContent = String(s).padStart(2, '0');
+  }, 1000);
+}
+
+async function copySms() {
+  const t = smsText();
+  try { await navigator.clipboard.writeText(t); }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  fetch('/api/sms_copy', { method: 'POST' }).catch(() => {});
+  setStatus('Скопировано: ' + t);
+}
+
+// ---------- напоминания ----------
+async function enableReminders() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window))
+    return setStatus('Браузер не поддерживает пуши');
+  try {
+    const reg = await navigator.serviceWorker.register('/sw.js');
+    const keyRes = await fetch('/api/vapid-public');
+    const { public_key } = await keyRes.json();
+    if (!public_key) return setStatus('Сервер без VAPID-ключей. Запустите gen_vapid_keys.py и перезапустите сервер.');
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(public_key) });
+    await fetch('/api/subscribe', { method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ subscription: sub, plate: $('plate').value.trim().toUpperCase(),
+        zone: currentZone ? currentZone.name : 'центр' }) });
+    setStatus('Напоминания включены ✅ Первое — через 14 минут');
+  } catch (e) { setStatus('Не удалось включить напоминания: ' + e.message); }
+}
+
+function urlB64(b64) {
+  const pad = '='.repeat((4 - b64.length % 4) % 4);
+  const raw = atob((b64 + pad).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from([...raw].map(ch => ch.charCodeAt(0)));
+}
+
+// ---------- режим поездки ----------
+function toggleTravel() {
+  if (travelWatchId !== null) {
+    navigator.geolocation.clearWatch(travelWatchId); travelWatchId = null;
+    $('btnTravel').textContent = '🚗 Режим поездки';
+    $('travelBar').style.display = 'none';
+    stoppedSince = 0; travelHitDone = false;
+    setStatus('Режим поездки выключен');
+    return;
+  }
+  travelWatchId = navigator.geolocation.watchPosition(onMove, err => {
+    setStatus('Слежение прервалось: ' + err.message);
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+  $('btnTravel').textContent = '⏹ Остановить слежение';
+  $('travelBar').style.display = 'block';
+  travelHitDone = false; stoppedSince = 0;
+  setStatus('Режим поездки включён — можно убирать в держатель');
+}
+
+let lastLat = null, lastLon = null, lastT = 0, checks = 0;
+function onMove(pos) {
+  checks++;
+  $('travelBar').textContent = 'Слежу за дорогой… проверок: ' + checks;
+  const lat = pos.coords.latitude, lon = pos.coords.longitude;
+  const speed = pos.coords.speed;
+  let stopped = speed !== null && speed < 0.6;
+  if (speed === null && lastLat !== null) {
+    const dt = Math.max(1, (Date.now() - lastT) / 1000);
+    const d = Math.hypot((lat-lastLat)*111320, (lon-lastLon)*111320*Math.cos(lat*Math.PI/180));
+    stopped = d / dt < 1.0;
+  }
+  lastLat = lat; lastLon = lon; lastT = Date.now();
+  if (!stopped) { stoppedSince = 0; return; }
+  if (!stoppedSince) stoppedSince = Date.now();
+  const held = (Date.now() - stoppedSince) / 1000;
+  if (held >= 30 && !travelHitDone) {
+    travelHitDone = true;
+    if (navigator.vibrate) navigator.vibrate([200, 120, 200]);
+    askZone(lat, lon, 'поездка');
+    fetch('/api/travel_hit', { method: 'POST' }).catch(() => {});
+  }
+}
+setHours(hours);
+</script>
+<!-- PATCH: hide travel mode -->
+<script>
+(function () {
+  function hideByText(txt) {
+    document.querySelectorAll('button, div, span, p, a').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent.indexOf(txt) !== -1) {
+        el.style.display = 'none';
+      }
+    });
+  }
+  hideByText('Режим поездки');
+  hideByText('Слежу за дорогой');
+  console.log('[patch] Режим поездки скрыт');
+})();
+</script>
+
+
+<!-- old v2 removed --><script data-disabled>
+(function(){
+  function hide(){
+    try{
+      var els=document.querySelectorAll('button,a,div,span,p,[role=button]');
+      for(var i=0;i<els.length;i++){
+        var t=(els[i].textContent||'').trim();
+        if(/Режим поездки|Слежу за дорогой/.test(t)&&els[i].children.length<3){
+          els[i].style.display='none';
+        }
+      }
+    }catch(e){}
+  }
+  hide(); setTimeout(hide,300); setTimeout(hide,1500); setInterval(hide,2000);
+})();
+</script>
+
+<script id="travel-killer-v3">
+(function(){
+  function hide(){
+    try{
+      var els=document.querySelectorAll('button,a,div,span,p,[role=button],h1,h2,h3,label');
+      for(var i=0;i<els.length;i++){
+        var t=(els[i].textContent||'').trim();
+        if(/Режим поездки|Слежу за дорогой|Тест: координаты/.test(t)&&els[i].children.length<3){
+          els[i].style.display='none';
+        }
+      }
+    }catch(e){}
+  }
+  hide(); setTimeout(hide,300); setTimeout(hide,1500); setInterval(hide,2000);
+})();
+</script>
+</body>
+</html>
