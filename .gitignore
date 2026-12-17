@@ -1,0 +1,12 @@
+__pycache__/
+*.pem
+*.bak*
+*.log
+stats.json
+zone_state.json
+gen_vapid_keys.py
+push_server.py*
+zone_sync*
+zones_full.py
+patch_*.py
+index.html.bak_travel_ui
